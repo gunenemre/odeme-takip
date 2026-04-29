@@ -2,10 +2,120 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Plus, Search, Download, ChevronLeft, ChevronRight, X, Check,
   AlertCircle, PieChart, TrendingUp, TrendingDown, Trash2, Edit2,
-  ToggleLeft, ToggleRight, FileSpreadsheet, FileText, LogOut, User
+  ToggleLeft, ToggleRight, FileSpreadsheet, FileText, LogOut, User, Palette
 } from "lucide-react";
 import { supabase } from "./supabaseClient";
 
+// ─── TEMALAR ──────────────────────────────────────────────────────────────────
+// Her tema sadece kendi renk paletini kullanır, uygulama renkleri (kategori vs) değişmez
+const THEMES = {
+  varsayilan: {
+    name: "Varsayılan",
+    emoji: "🌑",
+    bg: "linear-gradient(160deg,#0d111c 0%,#111827 60%,#0f172a 100%)",
+    headerBg: "rgba(13,17,28,0.93)",
+    cardBg: "linear-gradient(135deg,#161c2b,#12192a)",
+    panelBg: "linear-gradient(135deg,#1a1f2e,#161c2b)",
+    modalBg: "linear-gradient(135deg,#1a1f2e,#111827)",
+    bottomBg: "rgba(13,17,28,0.96)",
+    border: "rgba(255,255,255,0.06)",
+    text: "#ffffff",
+    textMuted: "rgba(255,255,255,0.4)",
+    textFaint: "rgba(255,255,255,0.2)",
+    inputBg: "rgba(255,255,255,0.05)",
+    inputBorder: "rgba(255,255,255,0.1)",
+    userBarBg: "rgba(255,255,255,0.03)",
+    progressBg: "rgba(255,255,255,0.05)",
+    selectBg: "#334155",
+    selectBorder: "#475569",
+  },
+  gece: {
+    name: "Gece",
+    emoji: "🌲",
+    // #091413, #285A48, #408A71, #B0E4CC
+    bg: "linear-gradient(160deg,#091413 0%,#0d1e1b 60%,#091413 100%)",
+    headerBg: "rgba(9,20,19,0.95)",
+    cardBg: "linear-gradient(135deg,#0f2420,#091413)",
+    panelBg: "linear-gradient(135deg,#112820,#0d1e1b)",
+    modalBg: "linear-gradient(135deg,#112820,#091413)",
+    bottomBg: "rgba(9,20,19,0.97)",
+    border: "rgba(64,138,113,0.15)",
+    text: "#B0E4CC",
+    textMuted: "rgba(176,228,204,0.5)",
+    textFaint: "rgba(176,228,204,0.25)",
+    inputBg: "rgba(40,90,72,0.2)",
+    inputBorder: "rgba(64,138,113,0.25)",
+    userBarBg: "rgba(40,90,72,0.1)",
+    progressBg: "rgba(64,138,113,0.1)",
+    selectBg: "#1a3d32",
+    selectBorder: "#285A48",
+  },
+  pudra: {
+    name: "Pudra",
+    emoji: "🌸",
+    // #FFDCDC, #FFF2EB, #FFE8CD, #FFD6BA
+    bg: "linear-gradient(160deg,#fff2eb 0%,#ffe8cd 60%,#ffd6ba 100%)",
+    headerBg: "rgba(255,242,235,0.95)",
+    cardBg: "linear-gradient(135deg,#fff8f4,#fff2eb)",
+    panelBg: "linear-gradient(135deg,#fff2eb,#ffe8cd)",
+    modalBg: "linear-gradient(135deg,#fff8f4,#fff2eb)",
+    bottomBg: "rgba(255,242,235,0.97)",
+    border: "rgba(255,180,140,0.2)",
+    text: "#7a4a2a",
+    textMuted: "rgba(122,74,42,0.55)",
+    textFaint: "rgba(122,74,42,0.3)",
+    inputBg: "rgba(255,220,220,0.25)",
+    inputBorder: "rgba(255,180,140,0.3)",
+    userBarBg: "rgba(255,220,220,0.15)",
+    progressBg: "rgba(255,180,140,0.15)",
+    selectBg: "#ffe8cd",
+    selectBorder: "#ffd6ba",
+  },
+  pamukSeker: {
+    name: "Pamuk Şeker",
+    emoji: "🍭",
+    // #E97777, #FF9F9F, #FCDDB0, #FFFAD7
+    bg: "linear-gradient(160deg,#fffad7 0%,#fcddb0 50%,#fff0f0 100%)",
+    headerBg: "rgba(255,250,215,0.95)",
+    cardBg: "linear-gradient(135deg,#fffdf0,#fffad7)",
+    panelBg: "linear-gradient(135deg,#fffad7,#fcddb0)",
+    modalBg: "linear-gradient(135deg,#fffdf0,#fffad7)",
+    bottomBg: "rgba(255,250,215,0.97)",
+    border: "rgba(233,119,119,0.2)",
+    text: "#7a2a2a",
+    textMuted: "rgba(122,42,42,0.55)",
+    textFaint: "rgba(122,42,42,0.3)",
+    inputBg: "rgba(252,221,176,0.3)",
+    inputBorder: "rgba(233,119,119,0.25)",
+    userBarBg: "rgba(252,221,176,0.2)",
+    progressBg: "rgba(233,119,119,0.1)",
+    selectBg: "#fcddb0",
+    selectBorder: "#FF9F9F",
+  },
+  zeytin: {
+    name: "Zeytin",
+    emoji: "🫒",
+    // #1B3C53, #234C6A, #456882, #E3E3E3
+    bg: "linear-gradient(160deg,#1B3C53 0%,#234C6A 60%,#1B3C53 100%)",
+    headerBg: "rgba(27,60,83,0.95)",
+    cardBg: "linear-gradient(135deg,#1e4460,#1B3C53)",
+    panelBg: "linear-gradient(135deg,#234C6A,#1e4460)",
+    modalBg: "linear-gradient(135deg,#1e4460,#1B3C53)",
+    bottomBg: "rgba(27,60,83,0.97)",
+    border: "rgba(69,104,130,0.25)",
+    text: "#E3E3E3",
+    textMuted: "rgba(227,227,227,0.5)",
+    textFaint: "rgba(227,227,227,0.25)",
+    inputBg: "rgba(35,76,106,0.4)",
+    inputBorder: "rgba(69,104,130,0.35)",
+    userBarBg: "rgba(35,76,106,0.2)",
+    progressBg: "rgba(69,104,130,0.15)",
+    selectBg: "#234C6A",
+    selectBorder: "#456882",
+  },
+};
+
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const CATEGORIES = [
   { id: "tech",      label: "Teknoloji",  color: "#3B82F6", bg: "bg-blue-500/15",   text: "text-blue-400",   border: "border-blue-500/30" },
   { id: "home",      label: "Ev Sabit",   color: "#22C55E", bg: "bg-green-500/15",  text: "text-green-400",  border: "border-green-500/30" },
@@ -49,9 +159,47 @@ const generateInstallments = (expense) => {
   return [{ key: monthKey(startY, startM), index: 1, total: 1, amount: expense.amount }];
 };
 
+// ─── TEMA SEÇİCİ MODAL ───────────────────────────────────────────────────────
+function ThemeModal({ currentTheme, onSelect, onClose, t }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(10px)" }}
+      onClick={onClose}>
+      <div className="w-full max-w-sm rounded-2xl border shadow-2xl overflow-hidden"
+        style={{ background: t.modalBg, borderColor: t.inputBorder }}
+        onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: t.inputBorder }}>
+          <h2 className="font-semibold text-base" style={{ color: t.text }}>Tema Seç</h2>
+          <button onClick={onClose} style={{ color: t.textMuted }} className="hover:opacity-80"><X size={18} /></button>
+        </div>
+        <div className="p-4 space-y-2">
+          {Object.entries(THEMES).map(([key, theme]) => (
+            <button key={key} onClick={() => { onSelect(key); onClose(); }}
+              className="w-full flex items-center gap-3 rounded-xl px-4 py-3 transition-all hover:opacity-80"
+              style={{
+                background: currentTheme === key ? t.inputBg : "transparent",
+                border: `1px solid ${currentTheme === key ? t.inputBorder : "transparent"}`,
+              }}>
+              {/* Mini önizleme */}
+              <div className="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-lg" style={{ background: theme.bg }}>
+                {theme.emoji}
+              </div>
+              <span className="font-medium text-sm" style={{ color: t.text }}>{theme.name}</span>
+              {currentTheme === key && (
+                <span className="ml-auto text-xs px-2 py-0.5 rounded-full" style={{ background: t.inputBg, color: t.textMuted }}>Aktif</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── PIE CHART ────────────────────────────────────────────────────────────────
 function MiniPie({ data }) {
   const [hovered, setHovered] = useState(null);
-  if (!data.length) return <div className="w-36 h-36 rounded-full bg-white/5 flex items-center justify-center text-white/20 text-xs">Veri yok</div>;
+  if (!data.length) return <div className="w-36 h-36 rounded-full flex items-center justify-center text-xs" style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.2)" }}>Veri yok</div>;
   const total = data.reduce((s, d) => s + d.value, 0);
   let cum = -Math.PI / 2;
   const slices = data.map((d, i) => {
@@ -64,20 +212,24 @@ function MiniPie({ data }) {
   return (
     <svg viewBox="0 0 100 100" className="w-36 h-36 flex-shrink-0">
       {slices.map((s, i) => (
-        <path key={i} d={s.path} fill={s.color} opacity={hovered === null || hovered === i ? 0.9 : 0.3}
+        <path key={i} d={s.path} fill={s.color}
+          opacity={hovered === null || hovered === i ? 0.9 : 0.3}
           style={{ transition: "opacity 0.15s", cursor: "pointer" }}
           onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} />
       ))}
-      <circle cx="50" cy="50" r="22" fill="#111827" />
-      {hovered !== null
-        ? <><text x="50" y="47" textAnchor="middle" fontSize="8" fill="white" fontWeight="700">{slices[hovered].pct}%</text>
-            <text x="50" y="57" textAnchor="middle" fontSize="4.5" fill="rgba(255,255,255,0.45)">{slices[hovered].label}</text></>
-        : <text x="50" y="53" textAnchor="middle" fontSize="5.5" fill="rgba(255,255,255,0.18)">hover</text>}
+      <circle cx="50" cy="50" r="22" fill="rgba(0,0,0,0.4)" />
+      {hovered !== null && (
+        <>
+          <text x="50" y="47" textAnchor="middle" fontSize="8" fill="white" fontWeight="700">{slices[hovered].pct}%</text>
+          <text x="50" y="57" textAnchor="middle" fontSize="4.5" fill="rgba(255,255,255,0.7)">{slices[hovered].label}</text>
+        </>
+      )}
     </svg>
   );
 }
 
-function ExportModal({ expenses, paid, onClose }) {
+// ─── EXPORT MODAL ─────────────────────────────────────────────────────────────
+function ExportModal({ expenses, paid, onClose, t }) {
   const [selYear, setSelYear] = useState(today.getFullYear());
   const [selMonth, setSelMonth] = useState(today.getMonth());
   const [exporting, setExporting] = useState(false);
@@ -139,47 +291,54 @@ function ExportModal({ expenses, paid, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(10px)" }} onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl border border-white/10 shadow-2xl" style={{ background: "linear-gradient(135deg,#1a1f2e,#111827)" }} onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between p-5 border-b border-white/10">
-          <h2 className="text-white font-semibold">Dışa Aktar</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white"><X size={18} /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(10px)" }} onClick={onClose}>
+      <div className="w-full max-w-sm rounded-2xl border shadow-2xl"
+        style={{ background: t.modalBg, borderColor: t.inputBorder }} onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: t.inputBorder }}>
+          <h2 className="font-semibold" style={{ color: t.text }}>Dışa Aktar</h2>
+          <button onClick={onClose} style={{ color: t.textMuted }}><X size={18} /></button>
         </div>
         <div className="p-5 space-y-4">
           <div>
-            <label className="text-white/50 text-xs font-medium mb-2 block">Ay Seçimi</label>
+            <label className="text-xs font-medium mb-2 block" style={{ color: t.textMuted }}>Ay Seçimi</label>
             <div className="grid grid-cols-2 gap-2">
-              <select value={selMonth} onChange={e => setSelMonth(parseInt(e.target.value))} className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10 text-white text-sm focus:outline-none" style={{ colorScheme: "dark" }}>
+              <select value={selMonth} onChange={e => setSelMonth(parseInt(e.target.value))}
+                className="rounded-xl px-3 py-2.5 text-sm focus:outline-none"
+                style={{ background: t.inputBg, border: `1px solid ${t.inputBorder}`, color: t.text, colorScheme: "dark" }}>
                 {MONTHS_TR.map((m, i) => <option key={i} value={i}>{m}</option>)}
               </select>
-              <select value={selYear} onChange={e => setSelYear(parseInt(e.target.value))} className="rounded-xl px-3 py-2.5 bg-white/5 border border-white/10 text-white text-sm focus:outline-none" style={{ colorScheme: "dark" }}>
+              <select value={selYear} onChange={e => setSelYear(parseInt(e.target.value))}
+                className="rounded-xl px-3 py-2.5 text-sm focus:outline-none"
+                style={{ background: t.inputBg, border: `1px solid ${t.inputBorder}`, color: t.text, colorScheme: "dark" }}>
                 {[today.getFullYear()-1, today.getFullYear(), today.getFullYear()+1].map(y => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
           </div>
-          <div className="rounded-xl px-4 py-3 bg-white/5 border border-white/10">
-            <p className="text-white/40 text-xs mb-1">{MONTHS_TR[selMonth]} {selYear}</p>
-            <p className="text-white font-semibold">{monthItems.length} gider — {fmt(totalAmt)} ₺</p>
+          <div className="rounded-xl px-4 py-3" style={{ background: t.inputBg, border: `1px solid ${t.inputBorder}` }}>
+            <p className="text-xs mb-1" style={{ color: t.textMuted }}>{MONTHS_TR[selMonth]} {selYear}</p>
+            <p className="font-semibold" style={{ color: t.text }}>{monthItems.length} gider — {fmt(totalAmt)} ₺</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <button onClick={doXLSX} disabled={exporting || !monthItems.length} className="flex flex-col items-center gap-2 rounded-xl py-4 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
               <FileSpreadsheet size={22} className="text-emerald-400" />
-              <span className="text-emerald-300 text-xs font-semibold">Excel (.xlsx)</span>
+              <span className="text-emerald-400 text-xs font-semibold">Excel (.xlsx)</span>
             </button>
             <button onClick={doPDF} disabled={exporting || !monthItems.length} className="flex flex-col items-center gap-2 rounded-xl py-4 border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
               <FileText size={22} className="text-red-400" />
-              <span className="text-red-300 text-xs font-semibold">PDF</span>
+              <span className="text-red-400 text-xs font-semibold">PDF</span>
             </button>
           </div>
-          {exporting && <p className="text-center text-white/40 text-xs animate-pulse">Hazırlanıyor...</p>}
-          {!monthItems.length && <p className="text-center text-orange-400/70 text-xs">Bu ayda gider bulunamadı.</p>}
+          {exporting && <p className="text-center text-xs animate-pulse" style={{ color: t.textMuted }}>Hazırlanıyor...</p>}
+          {!monthItems.length && <p className="text-center text-xs text-orange-400/70">Bu ayda gider bulunamadı.</p>}
         </div>
       </div>
     </div>
   );
 }
 
-function ExpenseModal({ initial, onSave, onClose }) {
+// ─── EXPENSE MODAL ────────────────────────────────────────────────────────────
+function ExpenseModal({ initial, onSave, onClose, t }) {
   const [form, setForm] = useState(() => initial?.id
     ? { ...initial, amount: String(initial.amount), installmentCount: initial.installmentCount ? String(initial.installmentCount) : "" }
     : { id: null, name: "", amount: "", startDate: "", endDate: "", category: "tech", recurring: false, installmentCount: "" }
@@ -215,83 +374,108 @@ function ExpenseModal({ initial, onSave, onClose }) {
     onSave({ ...form, id: form.id || Date.now(), name: form.name.trim(), amount: parseFloat(form.amount), installmentCount: (form.installmentCount && ic > 1) ? ic : null, endDate: (!form.recurring && !(form.installmentCount && ic > 1) && form.endDate) ? form.endDate : form.startDate });
   };
 
+  const inputStyle = { background: t.inputBg, border: `1px solid ${t.inputBorder}`, color: t.text };
+  const inputStyleErr = { background: t.inputBg, border: "1px solid rgba(239,68,68,0.6)", color: t.text };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(10px)" }} onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl border border-white/10 shadow-2xl max-h-[92vh] overflow-y-auto" style={{ background: "linear-gradient(135deg,#1a1f2e,#111827)" }} onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between p-5 border-b border-white/10 sticky top-0 z-10" style={{ background: "linear-gradient(135deg,#1a1f2e,#111827)" }}>
-          <h2 className="text-white font-semibold text-lg">{form.id ? "Gideri Düzenle" : "Yeni Gider Ekle"}</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white"><X size={20} /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(10px)" }} onClick={onClose}>
+      <div className="w-full max-w-md rounded-2xl border shadow-2xl max-h-[92vh] overflow-y-auto"
+        style={{ background: t.modalBg, borderColor: t.inputBorder }} onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 border-b sticky top-0 z-10"
+          style={{ background: t.modalBg, borderColor: t.inputBorder }}>
+          <h2 className="font-semibold text-lg" style={{ color: t.text }}>{form.id ? "Gideri Düzenle" : "Yeni Gider Ekle"}</h2>
+          <button onClick={onClose} style={{ color: t.textMuted }}><X size={20} /></button>
         </div>
         <div className="p-5 space-y-4">
           <div>
-            <label className="text-white/50 text-xs font-medium mb-1 block">Gider Adı</label>
+            <label className="text-xs font-medium mb-1 block" style={{ color: t.textMuted }}>Gider Adı</label>
             <input value={form.name} onChange={e => set("name", e.target.value)} placeholder="örn. Netflix, Kira..."
-              className={`w-full rounded-xl px-4 py-2.5 bg-white/5 border text-white placeholder-white/20 text-sm focus:outline-none ${errors.name ? "border-red-500/70" : "border-white/10 focus:border-white/30"}`} />
+              className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none placeholder-opacity-30"
+              style={errors.name ? inputStyleErr : inputStyle} />
             {errors.name && <p className="text-red-400 text-xs mt-1">Gider adı zorunludur</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-white/50 text-xs font-medium mb-1 block">Toplam Miktar (₺)</label>
+              <label className="text-xs font-medium mb-1 block" style={{ color: t.textMuted }}>Toplam Miktar (₺)</label>
               <input type="number" min="0" step="0.01" value={form.amount} onChange={e => set("amount", e.target.value)} placeholder="0.00"
-                className={`w-full rounded-xl px-4 py-2.5 bg-white/5 border text-white placeholder-white/20 text-sm focus:outline-none ${errors.amount ? "border-red-500/70" : "border-white/10 focus:border-white/30"}`} />
+                className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none"
+                style={errors.amount ? inputStyleErr : inputStyle} />
               {errors.amount && <p className="text-red-400 text-xs mt-1">Geçerli miktar giriniz</p>}
             </div>
             <div>
-              <label className={`text-xs font-medium mb-1 block ${form.recurring ? "text-white/20" : "text-white/50"}`}>Taksit Sayısı <span className="text-white/20">(opsiyonel)</span></label>
-              <input type="number" min="1" max="120" value={form.installmentCount} onChange={e => setInstallment(e.target.value)} disabled={form.recurring} placeholder="örn. 4, 12..."
-                className={`w-full rounded-xl px-4 py-2.5 bg-white/5 border text-white placeholder-white/20 text-sm focus:outline-none ${form.recurring ? "opacity-25 cursor-not-allowed" : ""} ${errors.installmentCount ? "border-red-500/70" : "border-white/10 focus:border-white/30"}`} />
+              <label className="text-xs font-medium mb-1 block" style={{ color: form.recurring ? t.textFaint : t.textMuted }}>
+                Taksit Sayısı <span style={{ color: t.textFaint }}>(opsiyonel)</span>
+              </label>
+              <input type="number" min="1" max="120" value={form.installmentCount} onChange={e => setInstallment(e.target.value)}
+                disabled={form.recurring} placeholder="örn. 4, 12..."
+                className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none"
+                style={{ ...inputStyle, opacity: form.recurring ? 0.3 : 1, cursor: form.recurring ? "not-allowed" : "text" }} />
             </div>
           </div>
           {preview && (
-            <div className={`rounded-xl px-4 py-3 border flex items-center justify-between gap-3 ${form.recurring ? "border-blue-500/25 bg-blue-500/10" : "border-purple-500/25 bg-purple-500/10"}`}>
+            <div className="rounded-xl px-4 py-3 border flex items-center justify-between gap-3"
+              style={{ background: form.recurring ? "rgba(59,130,246,0.1)" : "rgba(168,85,247,0.1)", borderColor: form.recurring ? "rgba(59,130,246,0.25)" : "rgba(168,85,247,0.25)" }}>
               <div>
-                <p className={`text-xs ${form.recurring ? "text-blue-300/70" : "text-purple-300/70"}`}>{preview.label}</p>
-                <p className={`text-xs mt-0.5 ${form.recurring ? "text-blue-200/60" : "text-purple-200/60"}`}>{form.recurring ? "Her ay aynı tutar ödenir" : "Aylık taksit tutarı:"}</p>
+                <p className="text-xs" style={{ color: form.recurring ? "rgba(147,197,253,0.8)" : "rgba(216,180,254,0.8)" }}>{preview.label}</p>
+                <p className="text-xs mt-0.5" style={{ color: form.recurring ? "rgba(147,197,253,0.6)" : "rgba(216,180,254,0.6)" }}>{form.recurring ? "Her ay aynı tutar ödenir" : "Aylık taksit tutarı:"}</p>
               </div>
-              <span className={`text-lg font-bold flex-shrink-0 ${form.recurring ? "text-blue-100" : "text-purple-100"}`} style={{ fontFamily: "monospace" }}>{fmt(preview.perMonth)} ₺</span>
+              <span className="text-lg font-bold" style={{ color: form.recurring ? "#bfdbfe" : "#e9d5ff", fontFamily: "monospace" }}>{fmt(preview.perMonth)} ₺</span>
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-white/50 text-xs font-medium mb-1 block">Başlangıç Tarihi</label>
+              <label className="text-xs font-medium mb-1 block" style={{ color: t.textMuted }}>Başlangıç Tarihi</label>
               <input type="date" value={form.startDate} onChange={e => set("startDate", e.target.value)}
-                className={`w-full rounded-xl px-3 py-2.5 bg-white/5 border text-white text-sm focus:outline-none ${errors.startDate ? "border-red-500/70" : "border-white/10 focus:border-white/30"}`} style={{ colorScheme: "dark" }} />
+                className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none"
+                style={errors.startDate ? inputStyleErr : { ...inputStyle, colorScheme: "dark" }} />
               {errors.startDate && <p className="text-red-400 text-xs mt-1">Tarih seçiniz</p>}
             </div>
             <div>
-              <label className={`text-xs font-medium mb-1 block ${(form.recurring || form.installmentCount) ? "text-white/20" : "text-white/50"}`}>Bitiş Tarihi <span className="text-white/20">(opsiyonel)</span></label>
-              <input type="date" value={form.endDate} onChange={e => set("endDate", e.target.value)} disabled={!!form.recurring || !!form.installmentCount}
-                className={`w-full rounded-xl px-3 py-2.5 bg-white/5 border border-white/10 text-white text-sm focus:outline-none ${(form.recurring || form.installmentCount) ? "opacity-25 cursor-not-allowed" : ""}`} style={{ colorScheme: "dark" }} />
+              <label className="text-xs font-medium mb-1 block" style={{ color: (form.recurring || form.installmentCount) ? t.textFaint : t.textMuted }}>
+                Bitiş Tarihi <span style={{ color: t.textFaint }}>(opsiyonel)</span>
+              </label>
+              <input type="date" value={form.endDate} onChange={e => set("endDate", e.target.value)}
+                disabled={!!form.recurring || !!form.installmentCount}
+                className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none"
+                style={{ ...inputStyle, colorScheme: "dark", opacity: (form.recurring || form.installmentCount) ? 0.3 : 1, cursor: (form.recurring || form.installmentCount) ? "not-allowed" : "text" }} />
             </div>
           </div>
           <div>
-            <label className="text-white/50 text-xs font-medium mb-2 block">Kategori</label>
+            <label className="text-xs font-medium mb-2 block" style={{ color: t.textMuted }}>Kategori</label>
             <div className="grid grid-cols-4 gap-2">
               {CATEGORIES.map(cat => (
                 <button key={cat.id} onClick={() => set("category", cat.id)}
-                  className={`rounded-xl py-2 px-1 text-xs font-medium border transition-all ${form.category === cat.id ? `${cat.bg} ${cat.text} ${cat.border}` : "bg-white/5 text-white/40 border-white/5 hover:bg-white/10"}`}>{cat.label}</button>
+                  className={`rounded-xl py-2 px-1 text-xs font-medium border transition-all ${form.category === cat.id ? `${cat.bg} ${cat.text} ${cat.border}` : "hover:opacity-80"}`}
+                  style={form.category !== cat.id ? { background: t.inputBg, border: `1px solid ${t.inputBorder}`, color: t.textMuted } : {}}>
+                  {cat.label}
+                </button>
               ))}
             </div>
           </div>
-          <div className={`flex items-center justify-between p-3 rounded-xl border transition-all ${form.recurring ? "border-blue-500/30 bg-blue-500/10" : "border-white/5 bg-white/[0.02]"}`}>
+          <div className="flex items-center justify-between p-3 rounded-xl border transition-all"
+            style={{ background: form.recurring ? "rgba(59,130,246,0.1)" : t.userBarBg, borderColor: form.recurring ? "rgba(59,130,246,0.3)" : t.inputBorder }}>
             <div>
-              <p className="text-white text-sm font-medium">Sabit Tutarlı Ödeme</p>
-              <p className="text-white/30 text-xs mt-0.5">Her ay tam tutar — 12 ay boyunca</p>
+              <p className="text-sm font-medium" style={{ color: t.text }}>Sabit Tutarlı Ödeme</p>
+              <p className="text-xs mt-0.5" style={{ color: t.textMuted }}>Her ay tam tutar — 12 ay boyunca</p>
             </div>
             <button onClick={toggleRecurring} className="flex-shrink-0 ml-3">
-              {form.recurring ? <ToggleRight size={34} className="text-blue-400" /> : <ToggleLeft size={34} className="text-white/20" />}
+              {form.recurring ? <ToggleRight size={34} className="text-blue-400" /> : <ToggleLeft size={34} style={{ color: t.textFaint }} />}
             </button>
           </div>
         </div>
         <div className="p-5 pt-0 flex gap-3">
-          <button onClick={onClose} className="flex-1 rounded-xl py-2.5 border border-white/10 text-white/50 text-sm hover:bg-white/5">İptal</button>
-          <button onClick={handleSave} className="flex-1 rounded-xl py-2.5 text-white text-sm font-medium hover:scale-[1.02] active:scale-95" style={{ background: "linear-gradient(135deg,#3B82F6,#8B5CF6)" }}>Kaydet</button>
+          <button onClick={onClose} className="flex-1 rounded-xl py-2.5 text-sm hover:opacity-80"
+            style={{ border: `1px solid ${t.inputBorder}`, color: t.textMuted }}>İptal</button>
+          <button onClick={handleSave} className="flex-1 rounded-xl py-2.5 text-white text-sm font-medium hover:scale-[1.02] active:scale-95"
+            style={{ background: "linear-gradient(135deg,#3B82F6,#8B5CF6)" }}>Kaydet</button>
         </div>
       </div>
     </div>
   );
 }
 
+// ─── LOGIN SCREEN ─────────────────────────────────────────────────────────────
 function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -333,10 +517,12 @@ function LoginScreen() {
   );
 }
 
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [session, setSession] = useState(undefined);
   const [expenses, setExpenses] = useState([]);
   const [paid, setPaid] = useState({});
+  const [themeKey, setThemeKey] = useState("varsayilan");
   const [dataLoading, setDataLoading] = useState(false);
   const [curYear, setCurYear] = useState(today.getFullYear());
   const [curMonth, setCurMonth] = useState(today.getMonth());
@@ -344,6 +530,7 @@ export default function App() {
   const [filterCat, setFilterCat] = useState("all");
   const [modal, setModal] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [showDash, setShowDash] = useState(false);
   const saveTimer = useRef(null);
   const expensesRef = useRef(expenses);
@@ -351,12 +538,16 @@ export default function App() {
   expensesRef.current = expenses;
   paidRef.current = paid;
 
+  const t = THEMES[themeKey] || THEMES.varsayilan;
+
+  // Auth
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session ?? null));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => setSession(s ?? null));
     return () => subscription.unsubscribe();
   }, []);
 
+  // Veri + tema yükle
   useEffect(() => {
     if (!session?.user) return;
     setDataLoading(true);
@@ -364,28 +555,41 @@ export default function App() {
     Promise.all([
       supabase.from("expenses").select("data").eq("user_id", uid).maybeSingle(),
       supabase.from("paid_state").select("data").eq("user_id", uid).maybeSingle(),
-    ]).then(([expRes, paidRes]) => {
+      supabase.from("user_settings").select("data").eq("user_id", uid).maybeSingle(),
+    ]).then(([expRes, paidRes, settingsRes]) => {
       setExpenses(expRes.data?.data || []);
       setPaid(paidRes.data?.data || {});
+      if (settingsRes.data?.data?.theme) setThemeKey(settingsRes.data.data.theme);
       setDataLoading(false);
     });
   }, [session?.user?.id]);
 
-const scheduleSave = useCallback(() => {
-  if (!session?.user) return;
-  clearTimeout(saveTimer.current);
-  saveTimer.current = setTimeout(async () => {
+  // Tema değişince kaydet
+  const handleThemeChange = async (key) => {
+    setThemeKey(key);
+    if (!session?.user) return;
     const uid = session.user.id;
-    await supabase.from("expenses").upsert(
-      { user_id: uid, data: expensesRef.current, updated_at: new Date().toISOString() },
+    await supabase.from("user_settings").upsert(
+      { user_id: uid, data: { theme: key }, updated_at: new Date().toISOString() },
       { onConflict: "user_id" }
     );
-    await supabase.from("paid_state").upsert(
-      { user_id: uid, data: paidRef.current, updated_at: new Date().toISOString() },
-      { onConflict: "user_id" }
-    );
-  }, 1200);
-}, [session?.user?.id]);
+  };
+
+  const scheduleSave = useCallback(() => {
+    if (!session?.user) return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(async () => {
+      const uid = session.user.id;
+      await supabase.from("expenses").upsert(
+        { user_id: uid, data: expensesRef.current, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" }
+      );
+      await supabase.from("paid_state").upsert(
+        { user_id: uid, data: paidRef.current, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" }
+      );
+    }, 1200);
+  }, [session?.user?.id]);
 
   const updateExpenses = (fn) => { setExpenses(prev => { const next = fn(prev); expensesRef.current = next; scheduleSave(); return next; }); };
   const updatePaid = (fn) => { setPaid(prev => { const next = fn(prev); paidRef.current = next; scheduleSave(); return next; }); };
@@ -427,102 +631,140 @@ const scheduleSave = useCallback(() => {
       <p className="text-white/30 text-sm">Yükleniyor...</p>
     </div>
   );
-
   if (!session) return <LoginScreen />;
 
   return (
-    <div className="min-h-screen text-white pb-28" style={{ background: "linear-gradient(160deg,#0d111c 0%,#111827 60%,#0f172a 100%)" }}>
-      <div className="sticky top-0 z-40 border-b border-white/5" style={{ background: "rgba(13,17,28,0.93)", backdropFilter: "blur(20px)" }}>
+    <div className="min-h-screen pb-28" style={{ background: t.bg, color: t.text, fontFamily: "'DM Sans', sans-serif" }}>
+
+      {/* HEADER */}
+      <div className="sticky top-0 z-40 border-b" style={{ background: t.headerBg, backdropFilter: "blur(20px)", borderColor: t.border }}>
         <div className="max-w-2xl mx-auto px-4 py-3">
+
+          {/* Üst bar */}
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h1 className="text-white font-semibold text-lg tracking-tight">Ödeme Takip Sistemi</h1>
-              <p className="text-white/30 text-xs">Akıllı Bütçe Yönetimi</p>
+              <h1 className="font-semibold text-lg tracking-tight" style={{ color: t.text }}>Ödeme Takip Sistemi</h1>
+              <p className="text-xs" style={{ color: t.textMuted }}>Akıllı Bütçe Yönetimi</p>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => setShowDash(!showDash)} className={`rounded-xl px-3 py-2 text-xs font-medium border transition-all ${showDash ? "bg-blue-500/20 text-blue-400 border-blue-500/30" : "bg-white/5 text-white/40 border-white/10 hover:bg-white/10"}`}>
+              {/* Tema butonu */}
+              <button onClick={() => setThemeOpen(true)}
+                className="rounded-xl px-3 py-2 text-xs font-medium border transition-all hover:opacity-80"
+                style={{ background: t.inputBg, borderColor: t.inputBorder, color: t.textMuted }}>
+                <Palette size={14} className="inline mr-1" />{t.emoji}
+              </button>
+              <button onClick={() => setShowDash(!showDash)}
+                className="rounded-xl px-3 py-2 text-xs font-medium border transition-all"
+                style={showDash ? { background: "rgba(59,130,246,0.2)", color: "#60a5fa", borderColor: "rgba(59,130,246,0.3)" } : { background: t.inputBg, borderColor: t.inputBorder, color: t.textMuted }}>
                 <PieChart size={14} className="inline mr-1" />Panel
               </button>
-              <button onClick={() => setExportOpen(true)} className="rounded-xl px-3 py-2 text-xs font-medium bg-white/5 border border-white/10 text-white/50 hover:bg-emerald-500/15 hover:text-emerald-400 hover:border-emerald-500/30 transition-all flex items-center gap-1">
+              <button onClick={() => setExportOpen(true)}
+                className="rounded-xl px-3 py-2 text-xs font-medium border transition-all hover:opacity-80 flex items-center gap-1"
+                style={{ background: t.inputBg, borderColor: t.inputBorder, color: t.textMuted }}>
                 <Download size={14} />Dışa Aktar
               </button>
-              <button onClick={() => setModal("new")} className="rounded-xl px-3 py-2 text-xs font-semibold text-white flex items-center gap-1 transition-all hover:scale-105 active:scale-95" style={{ background: "linear-gradient(135deg,#3B82F6,#8B5CF6)" }}>
+              <button onClick={() => setModal("new")}
+                className="rounded-xl px-3 py-2 text-xs font-semibold text-white flex items-center gap-1 transition-all hover:scale-105 active:scale-95"
+                style={{ background: "linear-gradient(135deg,#3B82F6,#8B5CF6)" }}>
                 <Plus size={14} />Gider Ekle
               </button>
             </div>
           </div>
-          <div className="flex items-center justify-between mb-2 py-1.5 px-3 rounded-xl bg-white/[0.03] border border-white/5">
+
+          {/* Kullanıcı bar */}
+          <div className="flex items-center justify-between mb-2 py-1.5 px-3 rounded-xl border"
+            style={{ background: t.userBarBg, borderColor: t.border }}>
             <div className="flex items-center gap-2">
               {session.user.user_metadata?.avatar_url
                 ? <img src={session.user.user_metadata.avatar_url} className="w-5 h-5 rounded-full" alt="" />
-                : <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center"><User size={10} className="text-white/50" /></div>}
-              <span className="text-white/40 text-xs truncate max-w-[200px]">{session.user.user_metadata?.full_name || session.user.email}</span>
-              {dataLoading && <div className="w-3 h-3 rounded-full border border-white/10 border-t-blue-400 animate-spin" />}
+                : <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ background: t.inputBg }}><User size={10} style={{ color: t.textMuted }} /></div>}
+              <span className="text-xs truncate max-w-[200px]" style={{ color: t.textMuted }}>{session.user.user_metadata?.full_name || session.user.email}</span>
+              {dataLoading && <div className="w-3 h-3 rounded-full border border-t-blue-400 animate-spin" style={{ borderColor: t.border }} />}
             </div>
-            <button onClick={() => supabase.auth.signOut()} className="flex items-center gap-1 text-white/25 hover:text-red-400 text-xs transition-colors">
+            <button onClick={() => supabase.auth.signOut()} className="flex items-center gap-1 text-xs transition-colors hover:text-red-400" style={{ color: t.textFaint }}>
               <LogOut size={12} />Çıkış
             </button>
           </div>
+
+          {/* Ay nav */}
           <div className="flex items-center justify-center gap-4 mb-2">
-            <button onClick={() => navigate(-1)} className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:bg-white/10 transition-colors"><ChevronLeft size={16} /></button>
-            <span className="text-white font-semibold text-base min-w-[150px] text-center">{MONTHS_TR[curMonth]} {curYear}</span>
-            <button onClick={() => navigate(1)} className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:bg-white/10 transition-colors"><ChevronRight size={16} /></button>
+            <button onClick={() => navigate(-1)} className="w-8 h-8 rounded-lg border flex items-center justify-center transition-colors hover:opacity-80"
+              style={{ background: t.inputBg, borderColor: t.inputBorder, color: t.textMuted }}>
+              <ChevronLeft size={16} />
+            </button>
+            <span className="font-semibold text-base min-w-[150px] text-center" style={{ color: t.text }}>{MONTHS_TR[curMonth]} {curYear}</span>
+            <button onClick={() => navigate(1)} className="w-8 h-8 rounded-lg border flex items-center justify-center transition-colors hover:opacity-80"
+              style={{ background: t.inputBg, borderColor: t.inputBorder, color: t.textMuted }}>
+              <ChevronRight size={16} />
+            </button>
           </div>
+
+          {/* Arama */}
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Gider ara..." className="w-full pl-8 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-white/20 focus:outline-none focus:border-white/20" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: t.textFaint }} />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Gider ara..."
+                className="w-full pl-8 pr-4 py-2 rounded-xl text-sm focus:outline-none"
+                style={{ background: t.inputBg, border: `1px solid ${t.inputBorder}`, color: t.text }} />
             </div>
-            <select value={filterCat} onChange={e => setFilterCat(e.target.value)} className="rounded-xl px-3 py-2 bg-slate-700 border border-slate-500 text-white text-sm focus:outline-none font-medium" style={{ colorScheme: "dark" }}>
-              <option value="all" className="bg-slate-800">Listele</option>
-              {CATEGORIES.map(c => <option key={c.id} value={c.id} className="bg-slate-800">{c.label}</option>)}
+            <select value={filterCat} onChange={e => setFilterCat(e.target.value)}
+              className="rounded-xl px-3 py-2 text-sm focus:outline-none font-medium"
+              style={{ background: t.selectBg, border: `1px solid ${t.selectBorder}`, color: t.text, colorScheme: "dark" }}>
+              <option value="all">Listele</option>
+              {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
           </div>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-3">
+
+        {/* DASHBOARD */}
         {showDash && (
-          <div className="rounded-2xl border border-white/10 p-5" style={{ background: "linear-gradient(135deg,#1a1f2e,#161c2b)" }}>
-            <h3 className="text-white/40 text-xs font-medium uppercase tracking-widest mb-4">Dashboard — {MONTHS_TR[curMonth]} {curYear}</h3>
-            {pieData.length === 0 ? <p className="text-white/20 text-sm text-center py-4">Bu ay henüz gider yok</p> : (
-              <div className="flex items-center gap-5">
-                <MiniPie data={pieData} />
-                <div className="flex-1 space-y-3 min-w-0">
-                  {pieData.map(d => (
-                    <div key={d.id} className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.color }} />
-                        <span className="text-white/60 text-xs flex-1 truncate">{d.label}</span>
-                        <span className="text-white/50 text-xs">{d.pct}%</span>
-                        <span className="text-white text-xs font-semibold" style={{ fontFamily: "monospace" }}>{fmt(d.value)} ₺</span>
+          <div className="rounded-2xl border p-5" style={{ background: t.panelBg, borderColor: t.border }}>
+            <h3 className="text-xs font-medium uppercase tracking-widest mb-4" style={{ color: t.textMuted }}>
+              Harcama Dağılımı — {MONTHS_TR[curMonth]} {curYear}
+            </h3>
+            {pieData.length === 0
+              ? <p className="text-sm text-center py-4" style={{ color: t.textFaint }}>Bu ay henüz gider yok</p>
+              : <div className="flex items-center gap-5">
+                  <MiniPie data={pieData} />
+                  <div className="flex-1 space-y-3 min-w-0">
+                    {pieData.map(d => (
+                      <div key={d.id} className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.color }} />
+                          <span className="text-xs flex-1 truncate" style={{ color: t.textMuted }}>{d.label}</span>
+                          <span className="text-xs" style={{ color: t.textMuted }}>{d.pct}%</span>
+                          <span className="text-xs font-semibold" style={{ color: t.text, fontFamily: "monospace" }}>{fmt(d.value)} ₺</span>
+                        </div>
+                        <div className="h-1 rounded-full overflow-hidden ml-4" style={{ background: t.progressBg }}>
+                          <div className="h-full rounded-full" style={{ width: `${d.pct}%`, background: d.color, opacity: 0.7 }} />
+                        </div>
                       </div>
-                      <div className="h-1 rounded-full bg-white/5 overflow-hidden ml-4">
-                        <div className="h-full rounded-full" style={{ width: `${d.pct}%`, background: d.color, opacity: 0.65 }} />
+                    ))}
+                    {changePct !== null && (
+                      <div className={`flex items-center gap-1.5 pt-3 border-t text-xs font-medium ${parseFloat(changePct) > 0 ? "text-red-400" : "text-green-400"}`}
+                        style={{ borderColor: t.border }}>
+                        {parseFloat(changePct) > 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+                        Geçen aya göre {parseFloat(changePct) > 0 ? "+" : ""}{changePct}%
                       </div>
-                    </div>
-                  ))}
-                  {changePct !== null && (
-                    <div className={`flex items-center gap-1.5 pt-3 border-t border-white/10 text-xs font-medium ${parseFloat(changePct) > 0 ? "text-red-400" : "text-green-400"}`}>
-                      {parseFloat(changePct) > 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-                      Geçen aya göre {parseFloat(changePct) > 0 ? "+" : ""}{changePct}%
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+                    )}
+                  </div>
+                </div>}
           </div>
         )}
 
+        {/* LİSTE */}
         {dataLoading ? (
           <div className="text-center py-16">
-            <div className="w-8 h-8 rounded-full border-2 border-white/10 border-t-blue-400 animate-spin mx-auto mb-3" />
-            <p className="text-white/20 text-sm">Veriler yükleniyor...</p>
+            <div className="w-8 h-8 rounded-full border-2 border-t-blue-400 animate-spin mx-auto mb-3" style={{ borderColor: t.border }} />
+            <p className="text-sm" style={{ color: t.textFaint }}>Veriler yükleniyor...</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 text-white/20">
+          <div className="text-center py-16">
             <div className="text-4xl mb-3">📭</div>
-            <p className="text-sm">{search || filterCat !== "all" ? "Arama sonucu bulunamadı" : "Bu ay henüz gider yok"}</p>
+            <p className="text-sm" style={{ color: t.textFaint }}>{search || filterCat !== "all" ? "Arama sonucu bulunamadı" : "Bu ay henüz gider yok"}</p>
             {!search && filterCat === "all" && <button onClick={() => setModal("new")} className="mt-3 text-blue-400 text-sm hover:underline">Gider ekle →</button>}
           </div>
         ) : filtered.map(({ exp, inst }) => {
@@ -530,26 +772,33 @@ const scheduleSave = useCallback(() => {
           const isPaid = !!paid[`${exp.id}-${key}`];
           const overdue = isOverdue(exp);
           return (
-            <div key={exp.id} className={`rounded-2xl border transition-all duration-200 ${isPaid ? "opacity-50" : ""} ${overdue ? "border-red-500/30" : "border-white/[0.06]"}`} style={{ background: "linear-gradient(135deg,#161c2b,#12192a)" }}>
+            <div key={exp.id} className="rounded-2xl border transition-all duration-200"
+              style={{ background: t.cardBg, borderColor: overdue ? "rgba(239,68,68,0.3)" : t.border, opacity: isPaid ? 0.55 : 1 }}>
               <div className="flex items-center gap-3 p-4">
-                <button onClick={() => togglePaid(exp.id)} className={`flex-shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${isPaid ? "border-green-500 bg-green-500/20" : overdue ? "border-red-400/60" : "border-white/20 hover:border-white/40"}`}>
+                <button onClick={() => togglePaid(exp.id)}
+                  className="flex-shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all"
+                  style={{ borderColor: isPaid ? "#22c55e" : overdue ? "rgba(248,113,113,0.7)" : t.inputBorder, background: isPaid ? "rgba(34,197,94,0.15)" : "transparent" }}>
                   {isPaid && <Check size={12} className="text-green-400" />}
                   {!isPaid && overdue && <AlertCircle size={12} className="text-red-400" />}
                 </button>
                 <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: cat.color }} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`font-medium text-sm truncate ${overdue && !isPaid ? "text-red-400" : "text-white"}`}>{exp.name}</span>
+                    <span className="font-medium text-sm truncate" style={{ color: overdue && !isPaid ? "#f87171" : t.text }}>{exp.name}</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${cat.bg} ${cat.text} ${cat.border} border flex-shrink-0`}>{cat.label}</span>
                     {!exp.recurring && inst.total > 1 && <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 flex-shrink-0">{inst.index}/{inst.total} Taksit</span>}
                     {exp.recurring && <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 flex-shrink-0">Sabit</span>}
                   </div>
                   {overdue && !isPaid && <p className="text-red-400/60 text-xs mt-0.5">Ödeme tarihi geçti</p>}
                 </div>
-                <span className={`text-sm font-semibold flex-shrink-0 ${isPaid ? "line-through text-white/25" : "text-white"}`} style={{ fontFamily: "monospace" }}>{fmt(inst.amount)} ₺</span>
+                <span className="text-sm font-semibold flex-shrink-0" style={{ color: isPaid ? t.textFaint : t.text, textDecoration: isPaid ? "line-through" : "none", fontFamily: "monospace" }}>
+                  {fmt(inst.amount)} ₺
+                </span>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => setModal(exp)} className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/10 transition-all"><Edit2 size={12} /></button>
-                  <button onClick={() => deleteExpense(exp.id)} className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all"><Trash2 size={12} /></button>
+                  <button onClick={() => setModal(exp)} className="w-7 h-7 rounded-lg flex items-center justify-center transition-all hover:opacity-80"
+                    style={{ background: t.inputBg, color: t.textMuted }}><Edit2 size={12} /></button>
+                  <button onClick={() => deleteExpense(exp.id)} className="w-7 h-7 rounded-lg flex items-center justify-center transition-all hover:text-red-400"
+                    style={{ background: t.inputBg, color: t.textMuted }}><Trash2 size={12} /></button>
                 </div>
               </div>
             </div>
@@ -557,21 +806,34 @@ const scheduleSave = useCallback(() => {
         })}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10" style={{ background: "rgba(13,17,28,0.96)", backdropFilter: "blur(20px)" }}>
+      {/* ALT BAR */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t" style={{ background: t.bottomBg, backdropFilter: "blur(20px)", borderColor: t.border }}>
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-4">
-          <div className="flex-1"><p className="text-white/40 text-xs">Toplam</p><p className="text-white font-semibold text-base" style={{ fontFamily: "monospace" }}>{fmt(totalMonth)} ₺</p></div>
-          <div className="w-px h-8 bg-white/10" />
-          <div className="flex-1 text-center"><p className="text-white/40 text-xs">Ödendi</p><p className="text-green-400 font-semibold text-base" style={{ fontFamily: "monospace" }}>{fmt(paidAmount)} ₺</p></div>
-          <div className="w-px h-8 bg-white/10" />
-          <div className="flex-1 text-right"><p className="text-white/40 text-xs">Kalan</p><p className={`font-semibold text-base ${remaining > 0 ? "text-orange-400" : "text-green-400"}`} style={{ fontFamily: "monospace" }}>{fmt(remaining)} ₺</p></div>
+          <div className="flex-1">
+            <p className="text-xs" style={{ color: t.textMuted }}>Toplam</p>
+            <p className="font-semibold text-base" style={{ color: t.text, fontFamily: "monospace" }}>{fmt(totalMonth)} ₺</p>
+          </div>
+          <div className="w-px h-8" style={{ background: t.border }} />
+          <div className="flex-1 text-center">
+            <p className="text-xs" style={{ color: t.textMuted }}>Ödendi</p>
+            <p className="font-semibold text-base text-green-400" style={{ fontFamily: "monospace" }}>{fmt(paidAmount)} ₺</p>
+          </div>
+          <div className="w-px h-8" style={{ background: t.border }} />
+          <div className="flex-1 text-right">
+            <p className="text-xs" style={{ color: t.textMuted }}>Kalan</p>
+            <p className="font-semibold text-base" style={{ color: remaining > 0 ? "#fb923c" : "#4ade80", fontFamily: "monospace" }}>{fmt(remaining)} ₺</p>
+          </div>
         </div>
-        <div className="h-0.5 bg-white/5 mx-4 mb-2 rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500" style={{ width: `${totalMonth > 0 ? (paidAmount / totalMonth * 100) : 0}%` }} />
+        <div className="h-0.5 mx-4 mb-2 rounded-full overflow-hidden" style={{ background: t.progressBg }}>
+          <div className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500"
+            style={{ width: `${totalMonth > 0 ? (paidAmount / totalMonth * 100) : 0}%` }} />
         </div>
       </div>
 
-      {modal && <ExpenseModal initial={modal === "new" ? null : modal} onSave={handleSave} onClose={() => setModal(null)} />}
-      {exportOpen && <ExportModal expenses={expenses} paid={paid} onClose={() => setExportOpen(false)} />}
+      {/* MODALS */}
+      {themeOpen && <ThemeModal currentTheme={themeKey} onSelect={handleThemeChange} onClose={() => setThemeOpen(false)} t={t} />}
+      {modal && <ExpenseModal initial={modal === "new" ? null : modal} onSave={handleSave} onClose={() => setModal(null)} t={t} />}
+      {exportOpen && <ExportModal expenses={expenses} paid={paid} onClose={() => setExportOpen(false)} t={t} />}
     </div>
   );
 }
