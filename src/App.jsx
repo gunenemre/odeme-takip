@@ -29,30 +29,30 @@ const THEMES = {
     selectBg: "#334155",
     selectBorder: "#475569",
   },
-  gece: {
-    name: "Gece",
-    emoji: "🌲",
-    // #091413, #285A48, #408A71, #B0E4CC
-    bg: "linear-gradient(160deg,#091413 0%,#0d1e1b 60%,#091413 100%)",
-    headerBg: "rgba(9,20,19,0.95)",
-    cardBg: "linear-gradient(135deg,#0f2420,#091413)",
-    panelBg: "linear-gradient(135deg,#112820,#0d1e1b)",
-    modalBg: "linear-gradient(135deg,#112820,#091413)",
-    bottomBg: "rgba(9,20,19,0.97)",
-    border: "rgba(64,138,113,0.15)",
-    text: "#B0E4CC",
-    textMuted: "rgba(176,228,204,0.5)",
-    textFaint: "rgba(176,228,204,0.25)",
-    inputBg: "rgba(40,90,72,0.2)",
-    inputBorder: "rgba(64,138,113,0.25)",
-    userBarBg: "rgba(40,90,72,0.1)",
-    progressBg: "rgba(64,138,113,0.1)",
-    selectBg: "#1a3d32",
-    selectBorder: "#285A48",
+  YesilElma: {
+    name: "Yeşil Elma",
+    emoji: "🍏",
+  // #819A91, #A7C1A8, #D1D8BE, #EEEFE0
+  bg: "linear-gradient(160deg,#819A91 0%,#A7C1A8 60%,#D1D8BE 100%)",
+  headerBg: "rgba(129,154,145,0.95)",
+  cardBg: "linear-gradient(135deg,#D1D8BE,#EEEFE0)",
+  panelBg: "linear-gradient(135deg,#A7C1A8,#D1D8BE)",
+  modalBg: "linear-gradient(135deg,#D1D8BE,#EEEFE0)",
+  bottomBg: "rgba(129,154,145,0.97)",
+  border: "rgba(129,154,145,0.3)",
+  text: "#2d3d35",
+  textMuted: "rgba(45,61,53,0.6)",
+  textFaint: "rgba(45,61,53,0.35)",
+  inputBg: "rgba(209,216,190,0.4)",
+  inputBorder: "rgba(129,154,145,0.35)",
+  userBarBg: "rgba(209,216,190,0.25)",
+  progressBg: "rgba(129,154,145,0.2)",
+  selectBg: "#A7C1A8",
+  selectBorder: "#819A91",
   },
-  pudra: {
-    name: "Pudra",
-    emoji: "🌸",
+  papyon: {
+    name: "Papyon",
+    emoji: "🎀",
     // #FFDCDC, #FFF2EB, #FFE8CD, #FFD6BA
     bg: "linear-gradient(160deg,#fff2eb 0%,#ffe8cd 60%,#ffd6ba 100%)",
     headerBg: "rgba(255,242,235,0.95)",
@@ -71,8 +71,8 @@ const THEMES = {
     selectBg: "#ffe8cd",
     selectBorder: "#ffd6ba",
   },
-  pamukSeker: {
-    name: "Pamuk Şeker",
+  lolipop: {
+    name: "Lolipop",
     emoji: "🍭",
     // #E97777, #FF9F9F, #FCDDB0, #FFFAD7
     bg: "linear-gradient(160deg,#fffad7 0%,#fcddb0 50%,#fff0f0 100%)",
@@ -92,9 +92,9 @@ const THEMES = {
     selectBg: "#fcddb0",
     selectBorder: "#FF9F9F",
   },
-  zeytin: {
-    name: "Zeytin",
-    emoji: "🫒",
+  gece: {
+    name: "Gece",
+    emoji: "🌃",
     // #1B3C53, #234C6A, #456882, #E3E3E3
     bg: "linear-gradient(160deg,#1B3C53 0%,#234C6A 60%,#1B3C53 100%)",
     headerBg: "rgba(27,60,83,0.95)",
