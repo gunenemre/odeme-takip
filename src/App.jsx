@@ -371,16 +371,21 @@ export default function App() {
     });
   }, [session?.user?.id]);
 
-  const scheduleSave = useCallback(() => {
-    if (!session?.user) return;
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(async () => {
-      const uid = session.user.id;
-      const numId = Math.abs(uid.split("").reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0)) % 9007199254740991;
-      await supabase.from("expenses").upsert({ id: numId, user_id: uid, data: expensesRef.current, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-      await supabase.from("paid_state").upsert({ user_id: uid, data: paidRef.current, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    }, 1200);
-  }, [session?.user?.id]);
+const scheduleSave = useCallback(() => {
+  if (!session?.user) return;
+  clearTimeout(saveTimer.current);
+  saveTimer.current = setTimeout(async () => {
+    const uid = session.user.id;
+    await supabase.from("expenses").upsert(
+      { user_id: uid, data: expensesRef.current, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    );
+    await supabase.from("paid_state").upsert(
+      { user_id: uid, data: paidRef.current, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    );
+  }, 1200);
+}, [session?.user?.id]);
 
   const updateExpenses = (fn) => { setExpenses(prev => { const next = fn(prev); expensesRef.current = next; scheduleSave(); return next; }); };
   const updatePaid = (fn) => { setPaid(prev => { const next = fn(prev); paidRef.current = next; scheduleSave(); return next; }); };
